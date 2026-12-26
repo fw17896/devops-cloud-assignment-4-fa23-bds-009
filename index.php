@@ -1,15 +1,22 @@
 <?php
+$delayFile = __DIR__ . "/RESPONSE_DELAY";
+$responseDelay = is_file($delayFile) ? (int) trim(file_get_contents($delayFile)) : 0;
+if ($responseDelay > 0) {
+    sleep($responseDelay);
+}
+
 	$title="DevOps Lab Terminal";
 	$subtitle="Web Application";
 	//Set default timezone
 	date_default_timezone_set('Asia/Karachi');
 	//Siteroot
-	define ('siteroot','http://127.0.0.1/');
+	define('siteroot', '/');
+
 	//Database settings
-	define('servername', '127.0.0.1:3307');
-	define('username', 'root');
-	define('password', 'root');
-	define('dbname', 'devopsterminal');
+	define('servername', getenv('DB_HOST') ?: 'mysql-service');
+	define('username', getenv('DB_USER') ?: 'root');
+	define('password', getenv('DB_PASSWORD') ?: 'root');
+	define('dbname', getenv('DB_NAME') ?: 'devopsterminal');
 	// Create connection
 	global $conn;
 	$conn = new mysqli(servername, username, password, dbname);
@@ -21,7 +28,6 @@
 	//connection successful
 	}
 	session_start();
-	require_once("includes/header.php");
 	$loginstatus = '';
 	//Check if form is submitted by POST
 	if ($_SERVER['REQUEST_METHOD'] == 'POST') {
@@ -34,13 +40,13 @@
 			if ($stmt == FALSE){
 				$loginstatus = 'S';
 			}
-			else{			
+			else{
 				$stmt->bind_param("ss", $loginEmail, $loginPass);
 				$stmt->execute();
 				$result = $stmt->get_result();
 				if ($result->num_rows == 0){
 					$loginstatus='L';
-				}	
+				}
 				elseif($result->num_rows == 1) {
 					$row = $result->fetch_assoc();
 					//Check if account is active
@@ -57,6 +63,7 @@
 		}
 		$conn->close();
 	}
+require_once("includes/header.php");
 ?>
 	</head>
 
@@ -118,7 +125,7 @@
 
 		<!--begin::Page Snippets -->
 		<script src="assets/js/login.js" type="text/javascript"></script>
-		
+
 		<?php
 			// E: Error occured while sending password reset email. L: login error, S: system error during preparing statement, D: account deactivated, C: captcha failed, P: password reset link sent successfully
 			if(isset($loginstatus)){
